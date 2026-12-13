@@ -1,16 +1,15 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Google Health Nutrition Logger</title>
+<title>Google Health Auto Logger</title>
 <style>
 body {
   font-family: -apple-system, Arial, sans-serif;
   text-align: center;
-  padding: 40px 20px;
+  padding: 50px 20px;
   background: #f4f6f8;
 }
 button {
@@ -24,25 +23,72 @@ button {
 </style>
 </head>
 <body>
+
 <h1>Nutrition Logger</h1>
-<p id="status">Ready to log your meal.</p>
-<button onclick="logMeal()">Log to Google Health</button>
+<p id="status">Preparing your meal...</p>
+
+<button id="launch" onclick="logMeal()" disabled>
+Open Google Health Logger
+</button>
+
 <script>
-function logMeal() {
+let shortcutURL = "";
+let launched = false;
+
+function prepareMeal() {
   try {
-    const data = decodeURIComponent(location.hash.slice(1));
+    const data = decodeURIComponent(
+      location.hash.slice(1)
+    );
+
     const meal = JSON.parse(data);
-    if (!meal.nutritionLog) throw new Error();
-    location.href =
+
+    if (!meal.nutritionLog) {
+      throw new Error("Missing meal");
+    }
+
+    shortcutURL =
       "shortcuts://run-shortcut?name=" +
       encodeURIComponent("Google Health Auto Logger") +
       "&input=text&text=" +
       encodeURIComponent(data);
-  } catch {
+
+    document.getElementById("status").textContent =
+      meal.nutritionLog.foodDisplayName +
+      " - " +
+      meal.nutritionLog.energy.kcal +
+      " kcal";
+
+    document.getElementById("launch").disabled = false;
+
+    history.replaceState(null, "", location.pathname);
+
+    logMeal();
+
+  } catch (error) {
     document.getElementById("status").textContent =
       "No valid meal data received.";
   }
 }
+
+function logMeal() {
+  if (!shortcutURL || launched) return;
+
+  launched = true;
+  location.href = shortcutURL;
+
+  document.getElementById("status").textContent =
+    "Opening your Google Health shortcut. " +
+    "If it did not open, use the button below.";
+
+  setTimeout(function() {
+    launched = false;
+  }, 3000);
+}
+
+window.addEventListener("load", prepareMeal);
 </script>
+
 </body>
 </html>
+ 
