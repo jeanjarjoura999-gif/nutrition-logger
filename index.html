@@ -1,0 +1,48 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Health Nutrition Logger</title>
+<style>
+body {
+  font-family: -apple-system, Arial, sans-serif;
+  text-align: center;
+  padding: 40px 20px;
+  background: #f4f6f8;
+}
+button {
+  background: #176b43;
+  color: white;
+  border: none;
+  padding: 18px 28px;
+  border-radius: 14px;
+  font-size: 18px;
+}
+</style>
+</head>
+<body>
+<h1>Nutrition Logger</h1>
+<p id="status">Ready to log your meal.</p>
+<button onclick="logMeal()">Log to Google Health</button>
+<script>
+function logMeal() {
+  try {
+    const data = decodeURIComponent(location.hash.slice(1));
+    const meal = JSON.parse(data);
+    if (!meal.nutritionLog) throw new Error();
+    location.href =
+      "shortcuts://run-shortcut?name=" +
+      encodeURIComponent("Google Health Auto Logger") +
+      "&input=text&text=" +
+      encodeURIComponent(data);
+  } catch {
+    document.getElementById("status").textContent =
+      "No valid meal data received.";
+  }
+}
+</script>
+</body>
+</html>
