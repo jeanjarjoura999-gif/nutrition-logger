@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Google Health Auto Logger</title>
+<title>Nutrition Logger</title>
 <style>
 body {
   font-family: -apple-system, Arial, sans-serif;
@@ -20,22 +20,36 @@ button {
   border-radius: 14px;
   font-size: 18px;
 }
+main { max-width: 680px; margin: auto; text-align: left; background: white; padding: 28px; border-radius: 16px; line-height: 1.6; }
+button:disabled { opacity: .5; }
+footer { margin-top: 24px; }
+a { color: #176b43; }
 </style>
 </head>
 <body>
 
+<main>
 <h1>Nutrition Logger</h1>
-<p id="status">Preparing your meal...</p>
+<p>Nutrition Logger helps you record meals and nutritional information, including calories, protein, carbohydrates and fat, in your Google Health account using an Apple Shortcuts workflow.</p>
+<h2>How it works</h2>
+<p>Open a compatible meal link to preview the meal and launch the Google Health Auto Logger shortcut on your iPhone. The shortcut uses your authorized Google account to submit the nutrition entry. The website itself does not request your Google password or OAuth credentials.</p>
+<h2>Google Health data</h2>
+<p>Meal information is processed by this page in your browser and passed to the shortcut for submission. This page does not read your existing Google Health records or send meal information to a separate application server. You can manage Google account permissions through <a href="https://myaccount.google.com/connections">Google Account connections</a>.</p>
+<h2>Log a meal</h2>
+<p id="status">Open a meal link to begin.</p>
 
 <button id="launch" onclick="logMeal()" disabled>
 Open Google Health Logger
 </button>
+<footer><a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms of Service</a></footer>
+</main>
 
 <script>
 let shortcutURL = "";
 let launched = false;
 
 function prepareMeal() {
+  if (!location.hash || location.hash === "#") return;
   try {
     const data = decodeURIComponent(
       location.hash.slice(1)
